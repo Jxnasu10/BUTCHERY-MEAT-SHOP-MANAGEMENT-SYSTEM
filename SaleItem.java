@@ -1,4 +1,3 @@
-
 public class SaleItem {
 
 private String transactionId;
@@ -6,7 +5,6 @@ private String productId;
 private String productName;
 private double quantity;
 private double price;
-private double subtotal;
 
 public SaleItem(String transactionId, String productId,
                 String productName, double quantity,
@@ -17,7 +15,6 @@ public SaleItem(String transactionId, String productId,
     this.productName = productName;
     this.quantity = quantity;
     this.price = price;
-    this.subtotal = quantity * price;
 }
 
 public String getTransactionId() {
@@ -41,6 +38,6 @@ public double getPrice() {
 }
 
 public double getSubtotal() {
-    return subtotal;
+    return quantity * price;
 }
 }
