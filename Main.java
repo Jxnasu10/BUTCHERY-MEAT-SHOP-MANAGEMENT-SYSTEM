@@ -1,803 +1,769 @@
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.time.LocalDate;
+import java.text.DecimalFormat;
 
 public class Main extends JFrame {
 
-private MeatShopManager manager = new MeatShopManager();
-private JPanel contentPanel;
+    private MeatShopManager manager = new MeatShopManager();
 
-private final Color MAROON = new Color(139, 25, 28);
-private final Color LIGHT = new Color(247, 246, 248);
+    private Color maroon = new Color(110, 20, 35);
 
-public Main() {
-    setTitle("Fresh Cut Meat Shop");
-    setSize(1100, 700);
-    setMinimumSize(new Dimension(900, 600));
-    setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-    setLocationRelativeTo(null);
-    setLayout(new BorderLayout());
-    getContentPane().setBackground(LIGHT);
+    private DecimalFormat money = new DecimalFormat("#,##0.00");
 
-    add(createHeader(), BorderLayout.NORTH);
-    add(createSidebar(), BorderLayout.WEST);
+    private JPanel content;
 
-    contentPanel = new JPanel(new BorderLayout());
-    contentPanel.setBackground(LIGHT);
-    contentPanel.setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
+    public Main() {
 
-    add(contentPanel, BorderLayout.CENTER);
-    add(createFooter(), BorderLayout.SOUTH);
+        setTitle("Fresh Cut Meat Shop Management System");
 
-    showWelcome();
+        setSize(1050, 680);
 
-    addWindowListener(new java.awt.event.WindowAdapter() {
-        @Override
-        public void windowClosing(java.awt.event.WindowEvent e) {
-            exitProgram();
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        setLocationRelativeTo(null);
+
+        setLayout(new BorderLayout());
+
+        // HEADER
+        JLabel header = new JLabel(
+                "  FRESH CUT MEAT SHOP MANAGEMENT SYSTEM"
+        );
+
+        header.setOpaque(true);
+        header.setBackground(maroon);
+        header.setForeground(Color.WHITE);
+        header.setFont(new Font("Arial", Font.BOLD, 21));
+
+        header.setPreferredSize(new Dimension(1000, 65));
+
+        add(header, BorderLayout.NORTH);
+
+        // SIDEBAR
+        JPanel sidebar = new JPanel(new GridLayout(6, 1, 5, 8));
+
+        sidebar.setBackground(new Color(245, 240, 240));
+
+        sidebar.setPreferredSize(new Dimension(205, 0));
+
+        String[] buttons = {
+            "Dashboard",
+            "New Purchase",
+            "Product Management",
+            "Customer Management",
+            "Stock Records",
+            "Sales Records"
+        };
+
+        for (String name : buttons) {
+
+            JButton button = new JButton(name);
+
+            button.setFocusPainted(false);
+
+            button.setFont(new Font("Arial", Font.BOLD, 14));
+
+            button.addActionListener(e -> showPage(name));
+
+            sidebar.add(button);
         }
-    });
-}
 
-private JPanel createHeader() {
+        add(sidebar, BorderLayout.WEST);
 
-    JPanel panel = new JPanel(new BorderLayout());
+        // MAIN CONTENT
+        content = new JPanel(new BorderLayout());
 
-    panel.setBackground(MAROON);
-    panel.setBorder(BorderFactory.createEmptyBorder(18, 25, 18, 25));
+        content.setBackground(Color.WHITE);
 
-    JLabel title = new JLabel("FRESH CUT MEAT SHOP");
-    title.setForeground(Color.WHITE);
-    title.setFont(new Font("Arial", Font.BOLD, 30));
+        add(content, BorderLayout.CENTER);
 
-    JLabel subtitle = new JLabel("Management System");
-    subtitle.setForeground(Color.WHITE);
-    subtitle.setFont(new Font("Arial", Font.PLAIN, 18));
-
-    JPanel text = new JPanel();
-    text.setOpaque(false);
-    text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
-
-    text.add(title);
-    text.add(subtitle);
-
-    panel.add(text, BorderLayout.CENTER);
-
-    return panel;
-}
-
-private JPanel createSidebar() {
-
-    JPanel side = new JPanel();
-
-    side.setPreferredSize(new Dimension(255, 0));
-    side.setBackground(new Color(238, 237, 240));
-    side.setBorder(BorderFactory.createEmptyBorder(15, 12, 15, 12));
-
-    side.setLayout(new GridLayout(9, 1, 0, 9));
-
-    addMenuButton(side, "Product Management", this::showProducts);
-    addMenuButton(side, "Inventory Management", this::showInventory);
-    addMenuButton(side, "Customer Management", this::showCustomers);
-    addMenuButton(side, "New Purchase", this::newPurchase);
-    addMenuButton(side, "Sales Records", this::showSales);
-    addMenuButton(side, "Sales Reports", this::showReport);
-    addMenuButton(side, "Low Stock Alerts", this::showLowStock);
-    addMenuButton(side, "Search Products", this::searchProducts);
-    addMenuButton(side, "Exit", this::exitProgram);
-
-    return side;
-}
-
-private void addMenuButton(JPanel parent, String label, Runnable action) {
-
-    JButton button = new JButton(label);
-
-    button.setFont(new Font("Arial", Font.BOLD, 15));
-    button.setFocusPainted(false);
-    button.setBackground(Color.WHITE);
-    button.setForeground(new Color(35, 35, 45));
-
-    button.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(195, 195, 205)),
-            BorderFactory.createEmptyBorder(12, 10, 12, 10)));
-
-    button.addActionListener(e -> action.run());
-
-    parent.add(button);
-}
-
-private JPanel createFooter() {
-
-    JPanel footer = new JPanel(new BorderLayout());
-
-    footer.setBackground(new Color(238, 237, 240));
-    footer.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
-
-    footer.add(new JLabel("Today: " + LocalDate.now()), BorderLayout.WEST);
-
-    JLabel slogan = new JLabel("Fresh Products. Better Service.");
-    slogan.setFont(new Font("Arial", Font.ITALIC, 14));
-
-    footer.add(slogan, BorderLayout.EAST);
-
-    return footer;
-}
-
-private void setContent(JComponent component) {
-
-    contentPanel.removeAll();
-
-    contentPanel.add(component, BorderLayout.CENTER);
-
-    contentPanel.revalidate();
-    contentPanel.repaint();
-}
-
-private JPanel page(String title) {
-
-    JPanel panel = new JPanel(new BorderLayout(10, 15));
-
-    panel.setBackground(LIGHT);
-
-    JLabel heading = new JLabel(title);
-
-    heading.setFont(new Font("Arial", Font.BOLD, 25));
-    heading.setForeground(MAROON);
-
-    panel.add(heading, BorderLayout.NORTH);
-
-    return panel;
-}
-
-private void showWelcome() {
-
-    JPanel welcome = new JPanel(new GridBagLayout());
-
-    welcome.setBackground(Color.WHITE);
-
-    welcome.setBorder(BorderFactory.createLineBorder(
-            new Color(200, 200, 210), 2));
-
-    JPanel words = new JPanel();
-
-    words.setOpaque(false);
-    words.setLayout(new BoxLayout(words, BoxLayout.Y_AXIS));
-
-    JLabel line1 = new JLabel("Welcome to");
-
-    line1.setFont(new Font("Arial", Font.BOLD, 38));
-    line1.setForeground(MAROON);
-    line1.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-    JLabel line2 = new JLabel("Fresh Cut Meat Shop!");
-
-    line2.setFont(new Font("Arial", Font.BOLD, 38));
-    line2.setForeground(MAROON);
-    line2.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-    JLabel line3 = new JLabel(
-            "Manage your products, customers, and sales with ease.");
-
-    line3.setFont(new Font("Arial", Font.PLAIN, 20));
-    line3.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-    words.add(line1);
-    words.add(Box.createVerticalStrut(5));
-    words.add(line2);
-    words.add(Box.createVerticalStrut(20));
-    words.add(line3);
-
-    welcome.add(words);
-
-    setContent(welcome);
-}
-
-private JTable makeTable(String[] columns) {
-
-    DefaultTableModel model = new DefaultTableModel(columns, 0) {
-
-        @Override
-        public boolean isCellEditable(int row, int column) {
-            return false;
-        }
-    };
-
-    JTable table = new JTable(model);
-
-    table.setFont(new Font("Arial", Font.PLAIN, 14));
-    table.setRowHeight(27);
-
-    table.getTableHeader().setFont(
-            new Font("Arial", Font.BOLD, 14));
-
-    return table;
-}
-
-// PRODUCT MANAGEMENT
-
-private void showProducts() {
-
-    JPanel panel = page("Product Management");
-
-    JTable table = makeTable(new String[]{
-        "Product ID", "Product Name", "Category",
-        "Price / KG", "Stock / KG"
-    });
-
-    refreshProductTable(table);
-
-    panel.add(new JScrollPane(table), BorderLayout.CENTER);
-
-    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
-
-    buttons.setBackground(LIGHT);
-
-    JButton add = new JButton("Add Product");
-    JButton update = new JButton("Update Selected");
-    JButton delete = new JButton("Delete Selected");
-
-    add.addActionListener(e -> addProduct());
-    update.addActionListener(e -> updateProduct(table));
-    delete.addActionListener(e -> deleteProduct(table));
-
-    buttons.add(add);
-    buttons.add(update);
-    buttons.add(delete);
-
-    panel.add(buttons, BorderLayout.SOUTH);
-
-    setContent(panel);
-}
-
-private void refreshProductTable(JTable table) {
-
-    DefaultTableModel model =
-            (DefaultTableModel) table.getModel();
-
-    model.setRowCount(0);
-
-    for (Product p : manager.getProducts()) {
-
-        model.addRow(new Object[]{
-            p.getProductId(),
-            p.getProductName(),
-            p.getCategory(),
-            String.format("₱%.2f", p.getPrice()),
-            String.format("%.2f", p.getStock())
-        });
-    }
-}
-
-private void addProduct() {
-
-    JTextField id = new JTextField();
-    JTextField name = new JTextField();
-
-    JComboBox<String> category =
-            new JComboBox<>(new String[]{"Meat", "Fish", "Seafood"});
-
-    JTextField price = new JTextField();
-    JTextField stock = new JTextField();
-
-    Object[] fields = {
-        "Product ID:", id,
-        "Product Name:", name,
-        "Category:", category,
-        "Price per KG:", price,
-        "Initial Stock (KG):", stock
-    };
-
-    if (JOptionPane.showConfirmDialog(
-            this, fields, "Add Product",
-            JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
-
-        try {
-
-            boolean ok = manager.addProduct(
-                    id.getText().trim(),
-                    name.getText().trim(),
-                    (String) category.getSelectedItem(),
-                    Double.parseDouble(price.getText()),
-                    Double.parseDouble(stock.getText())
-            );
-
-            if (ok) {
-                message("Product added successfully.");
-                showProducts();
-            } else {
-                message("Please check the details. ID may already exist.");
-            }
-
-        } catch (NumberFormatException ex) {
-            message("Enter a valid price and stock quantity.");
-        }
-    }
-}
-
-private void updateProduct(JTable table) {
-
-    int row = table.getSelectedRow();
-
-    if (row < 0) {
-        message("Select a product first.");
-        return;
+        showPage("Dashboard");
     }
 
-    String id = table.getValueAt(row, 0).toString();
+    // CHANGE PAGE
+    private void showPage(String page) {
 
-    Product p = manager.findProduct(id);
+        content.removeAll();
 
-    JTextField name = new JTextField(p.getProductName());
-    JTextField price = new JTextField(String.valueOf(p.getPrice()));
+        if (page.equals("Dashboard")) {
+            showDashboard();
 
-    Object[] fields = {
-        "New Product Name:", name,
-        "New Price per KG:", price
-    };
+        } else if (page.equals("New Purchase")) {
+            showPurchase();
 
-    if (JOptionPane.showConfirmDialog(
-            this, fields, "Update Product",
-            JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
-
-        try {
-
-            if (manager.updateProduct(
-                    id,
-                    name.getText().trim(),
-                    Double.parseDouble(price.getText()))) {
-
-                message("Product updated.");
-                showProducts();
-
-            } else {
-                message("Invalid details.");
-            }
-
-        } catch (NumberFormatException ex) {
-            message("Enter a valid price.");
-        }
-    }
-}
-
-private void deleteProduct(JTable table) {
-
-    int row = table.getSelectedRow();
-
-    if (row < 0) {
-        message("Select a product first.");
-        return;
-    }
-
-    String id = table.getValueAt(row, 0).toString();
-
-    if (JOptionPane.showConfirmDialog(
-            this, "Delete product " + id + "?",
-            "Confirm", JOptionPane.YES_NO_OPTION)
-            == JOptionPane.YES_OPTION) {
-
-        if (manager.deleteProduct(id)) {
-            message("Product deleted.");
+        } else if (page.equals("Product Management")) {
             showProducts();
-        } else {
-            message("This product has sales history and cannot be deleted.");
+
+        } else if (page.equals("Customer Management")) {
+            showCustomers();
+
+        } else if (page.equals("Stock Records")) {
+            showStock();
+
+        } else if (page.equals("Sales Records")) {
+            showSales();
         }
+
+        content.revalidate();
+        content.repaint();
     }
-}
 
-// INVENTORY MANAGEMENT
+    // PAGE TITLE
+    private JLabel title(String text) {
 
-private void showInventory() {
+        JLabel label = new JLabel(text, SwingConstants.CENTER);
 
-    JPanel panel = page("Inventory Management");
+        label.setFont(new Font("Arial", Font.BOLD, 24));
 
-    JTable table = makeTable(new String[]{
-        "Product ID", "Product", "Category",
-        "Stock (KG)", "Status"
-    });
+        label.setBorder(
+                BorderFactory.createEmptyBorder(20, 10, 20, 10)
+        );
 
-    DefaultTableModel model =
-            (DefaultTableModel) table.getModel();
+        return label;
+    }
 
-    for (Product p : manager.getProducts()) {
+    // DASHBOARD
+    private void showDashboard() {
 
-        model.addRow(new Object[]{
-            p.getProductId(),
-            p.getProductName(),
-            p.getCategory(),
-            p.getStock(),
-            p.getStock() <= 5 ? "LOW STOCK" : "Available"
+        JPanel panel = new JPanel(new GridBagLayout());
+
+        panel.setBackground(Color.WHITE);
+
+        JLabel welcome = new JLabel(
+                "<html><center>"
+                + "<h1>Welcome to Fresh Cut Meat Shop!</h1>"
+                + "<p>Manage products, purchases, customers, and stock records.</p>"
+                + "</center></html>"
+        );
+
+        welcome.setFont(new Font("Arial", Font.PLAIN, 19));
+
+        panel.add(welcome);
+
+        content.add(panel, BorderLayout.CENTER);
+    }
+
+    // NEW PURCHASE
+    private void showPurchase() {
+
+        JPanel form = new JPanel(new GridBagLayout());
+
+        form.setBackground(Color.WHITE);
+
+        GridBagConstraints g = new GridBagConstraints();
+
+        g.insets = new Insets(8, 10, 8, 10);
+
+        g.fill = GridBagConstraints.HORIZONTAL;
+
+        g.weightx = 1;
+
+        // PRODUCT COMBO BOX
+        JComboBox<Product> productBox = new JComboBox<>();
+
+        for (Product p : manager.getProducts()) {
+            productBox.addItem(p);
+        }
+
+        JTextField nameField = new JTextField(18);
+
+        JTextField stockField = new JTextField(18);
+
+        JTextField priceField = new JTextField(18);
+
+        JTextField kilosField = new JTextField(18);
+
+        JTextField totalField = new JTextField(18);
+
+        JTextField cashField = new JTextField(18);
+
+        JTextField changeField = new JTextField(18);
+
+        nameField.setEditable(false);
+        stockField.setEditable(false);
+        priceField.setEditable(false);
+        totalField.setEditable(false);
+        changeField.setEditable(false);
+
+        // OPTIONAL REGULAR CUSTOMER
+        JCheckBox regularBox = new JCheckBox(
+                "Regular customer (optional)"
+        );
+
+        JComboBox<Customer> customerBox = new JComboBox<>();
+
+        customerBox.addItem(null);
+
+        for (Customer c : manager.getCustomers()) {
+            customerBox.addItem(c);
+        }
+
+        customerBox.setEnabled(false);
+
+        regularBox.addActionListener(e -> {
+            customerBox.setEnabled(regularBox.isSelected());
         });
-    }
 
-    panel.add(new JScrollPane(table), BorderLayout.CENTER);
+        // UPDATE PRODUCT DETAILS
+        Runnable updateProduct = () -> {
 
-    JButton restock = new JButton("Restock Selected Product");
+            Product p = (Product) productBox.getSelectedItem();
 
-    restock.addActionListener(e -> {
+            if (p != null) {
 
-        int row = table.getSelectedRow();
+                nameField.setText(p.getProductName());
 
-        if (row < 0) {
-            message("Select a product first.");
-            return;
-        }
+                stockField.setText(
+                        money.format(p.getStock()) + " kg"
+                );
 
-        String id = table.getValueAt(row, 0).toString();
+                priceField.setText(
+                        "₱" + money.format(p.getPrice()) + " per kg"
+                );
 
-        String input = JOptionPane.showInputDialog(
-                this, "Quantity to add (KG):");
+                updateTotal(
+                        kilosField,
+                        priceField,
+                        totalField,
+                        cashField,
+                        changeField
+                );
 
-        if (input != null) {
+            } else {
+
+                nameField.setText("");
+                stockField.setText("");
+                priceField.setText("");
+            }
+        };
+
+        productBox.addActionListener(e -> updateProduct.run());
+
+        // UPDATE TOTAL WHEN QUANTITY CHANGES
+        kilosField.addKeyListener(new java.awt.event.KeyAdapter() {
+
+            @Override
+            public void keyReleased(java.awt.event.KeyEvent e) {
+
+                updateTotal(
+                        kilosField,
+                        priceField,
+                        totalField,
+                        cashField,
+                        changeField
+                );
+            }
+        });
+
+        // UPDATE CHANGE WHEN CASH CHANGES
+        cashField.addKeyListener(new java.awt.event.KeyAdapter() {
+
+            @Override
+            public void keyReleased(java.awt.event.KeyEvent e) {
+
+                updateTotal(
+                        kilosField,
+                        priceField,
+                        totalField,
+                        cashField,
+                        changeField
+                );
+            }
+        });
+
+        // COMPLETE PURCHASE BUTTON
+        JButton complete = new JButton("COMPLETE PURCHASE");
+
+        complete.setBackground(maroon);
+
+        complete.setForeground(Color.WHITE);
+
+        complete.setFont(new Font("Arial", Font.BOLD, 14));
+
+        complete.addActionListener(e -> {
 
             try {
 
-                if (manager.restock(id, Double.parseDouble(input))) {
-                    message("Stock updated.");
-                    showInventory();
-                } else {
-                    message("Enter a quantity greater than zero.");
+                Product p = (Product) productBox.getSelectedItem();
+
+                if (p == null) {
+                    throw new IllegalArgumentException(
+                            "Please add and select a product first."
+                    );
                 }
 
+                double kilos = Double.parseDouble(
+                        kilosField.getText().trim()
+                );
+
+                double cash = Double.parseDouble(
+                        cashField.getText().trim()
+                );
+
+                String customerName = "Walk-in Customer";
+
+                if (regularBox.isSelected()) {
+
+                    Customer c = (Customer) customerBox.getSelectedItem();
+
+                    if (c == null) {
+                        throw new IllegalArgumentException(
+                                "Select a regular customer."
+                        );
+                    }
+
+                    customerName = c.getName();
+                }
+
+                Sale sale = manager.completePurchase(
+                        p,
+                        kilos,
+                        cash,
+                        customerName
+                );
+
+                JOptionPane.showMessageDialog(
+                        this,
+
+                        "PURCHASE SUCCESSFUL!\n\n"
+                        + "Purchase ID: " + sale.getPurchaseId()
+                        + "\nProduct: " + sale.getProductName()
+                        + "\nQuantity: " + money.format(sale.getQuantity()) + " kg"
+                        + "\nPrice per kilo: ₱" + money.format(sale.getPricePerKilo())
+                        + "\nTotal payment: ₱" + money.format(sale.getTotal())
+                        + "\nCash received: ₱" + money.format(sale.getCashReceived())
+                        + "\nChange: ₱" + money.format(sale.getChange())
+                        + "\nCustomer: " + sale.getCustomerName(),
+
+                        "Purchase Receipt",
+
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+                showPurchase();
+
             } catch (NumberFormatException ex) {
-                message("Enter a valid number.");
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Enter a valid quantity and cash amount."
+                );
+
+            } catch (IllegalArgumentException ex) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        ex.getMessage()
+                );
             }
-        }
-    });
-
-    JButton history = new JButton("View Stock History");
-
-    history.addActionListener(e ->
-            showText("Stock History",
-                    String.join("\n", manager.getStockHistory())));
-
-    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
-
-    buttons.setBackground(LIGHT);
-
-    buttons.add(restock);
-    buttons.add(history);
-
-    panel.add(buttons, BorderLayout.SOUTH);
-
-    setContent(panel);
-}
-
-// CUSTOMER MANAGEMENT
-
-private void showCustomers() {
-
-    JPanel panel = page("Customer Management");
-
-    JTable table = makeTable(new String[]{
-        "Customer ID", "Name", "Contact Number"
-    });
-
-    refreshCustomerTable(table);
-
-    panel.add(new JScrollPane(table), BorderLayout.CENTER);
-
-    JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
-
-    buttons.setBackground(LIGHT);
-
-    JButton add = new JButton("Register Customer");
-    JButton update = new JButton("Update Selected");
-    JButton delete = new JButton("Delete Selected");
-
-    add.addActionListener(e -> addCustomer());
-    update.addActionListener(e -> updateCustomer(table));
-    delete.addActionListener(e -> deleteCustomer(table));
-
-    buttons.add(add);
-    buttons.add(update);
-    buttons.add(delete);
-
-    panel.add(buttons, BorderLayout.SOUTH);
-
-    setContent(panel);
-}
-
-private void refreshCustomerTable(JTable table) {
-
-    DefaultTableModel model =
-            (DefaultTableModel) table.getModel();
-
-    model.setRowCount(0);
-
-    for (Customer c : manager.getCustomers()) {
-
-        model.addRow(new Object[]{
-            c.getCustomerId(),
-            c.getName(),
-            c.getContactNumber()
         });
-    }
-}
 
-private void addCustomer() {
+        // FORM FIELDS
+        int row = 0;
 
-    JTextField id = new JTextField();
-    JTextField name = new JTextField();
-    JTextField contact = new JTextField();
+        addRow(form, g, row++, "Product ID:", productBox);
 
-    Object[] fields = {
-        "Customer ID:", id,
-        "Customer Name:", name,
-        "Contact Number:", contact
-    };
+        addRow(form, g, row++, "Product Name:", nameField);
 
-    if (JOptionPane.showConfirmDialog(
-            this, fields, "Register Customer",
-            JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
+        addRow(form, g, row++, "Available Stock:", stockField);
 
-        if (manager.addCustomer(
-                id.getText().trim(),
-                name.getText().trim(),
-                contact.getText().trim())) {
+        addRow(form, g, row++, "Quantity (kg):", kilosField);
 
-            message("Customer registered.");
-            showCustomers();
+        addRow(form, g, row++, "Price per Kilo:", priceField);
 
-        } else {
-            message("Please check the details. ID may already exist.");
-        }
-    }
-}
+        addRow(form, g, row++, "Total Payment:", totalField);
 
-private void updateCustomer(JTable table) {
+        addRow(form, g, row++, "Cash Received (₱):", cashField);
 
-    int row = table.getSelectedRow();
+        addRow(form, g, row++, "Change:", changeField);
 
-    if (row < 0) {
-        message("Select a customer first.");
-        return;
+        addRow(form, g, row++, "", regularBox);
+
+        addRow(form, g, row++, "Regular Customer:", customerBox);
+
+        g.gridx = 1;
+        g.gridy = row;
+
+        form.add(complete, g);
+
+        content.add(title("NEW PURCHASE"), BorderLayout.NORTH);
+
+        content.add(form, BorderLayout.CENTER);
+
+        updateProduct.run();
     }
 
-    String id = table.getValueAt(row, 0).toString();
-
-    Customer c = manager.findCustomer(id);
-
-    JTextField name = new JTextField(c.getName());
-    JTextField contact = new JTextField(c.getContactNumber());
-
-    Object[] fields = {
-        "New Name:", name,
-        "New Contact Number:", contact
-    };
-
-    if (JOptionPane.showConfirmDialog(
-            this, fields, "Update Customer",
-            JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
-
-        if (manager.updateCustomer(
-                id,
-                name.getText().trim(),
-                contact.getText().trim())) {
-
-            message("Customer updated.");
-            showCustomers();
-
-        } else {
-            message("Invalid details.");
-        }
-    }
-}
-
-private void deleteCustomer(JTable table) {
-
-    int row = table.getSelectedRow();
-
-    if (row < 0) {
-        message("Select a customer first.");
-        return;
-    }
-
-    String id = table.getValueAt(row, 0).toString();
-
-    if (JOptionPane.showConfirmDialog(
-            this, "Delete customer " + id + "?",
-            "Confirm", JOptionPane.YES_NO_OPTION)
-            == JOptionPane.YES_OPTION) {
-
-        if (manager.deleteCustomer(id)) {
-            message("Customer deleted.");
-            showCustomers();
-        } else {
-            message("This customer has sales history and cannot be deleted.");
-        }
-    }
-}
-
-// PURCHASE SYSTEM
-
-private void newPurchase() {
-
-    if (manager.getCustomers().isEmpty()
-            || manager.getProducts().isEmpty()) {
-
-        message("Register at least one customer and add at least one product first.");
-        return;
-    }
-
-    JTextField customerId = new JTextField();
-    JTextField productId = new JTextField();
-    JTextField quantity = new JTextField();
-    JTextField cash = new JTextField();
-
-    Object[] fields = {
-        "Customer ID:", customerId,
-        "Product ID:", productId,
-        "Quantity (KG):", quantity,
-        "Cash Received (₱):", cash
-    };
-
-    if (JOptionPane.showConfirmDialog(
-            this, fields, "New Purchase",
-            JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
+    // CALCULATE TOTAL AND CHANGE
+    private void updateTotal(
+            JTextField kilos,
+            JTextField price,
+            JTextField total,
+            JTextField cash,
+            JTextField change) {
 
         try {
 
-            showText("Purchase Receipt",
-                    manager.createPurchase(
-                            customerId.getText().trim(),
-                            productId.getText().trim(),
-                            Double.parseDouble(quantity.getText()),
-                            Double.parseDouble(cash.getText())
-                    ));
+            String priceText = price.getText()
+                    .replace("₱", "")
+                    .replace(" per kg", "")
+                    .replace(",", "")
+                    .trim();
 
-        } catch (NumberFormatException ex) {
-            message("Enter valid numbers for quantity and cash.");
+            double quantity = Double.parseDouble(
+                    kilos.getText().trim()
+            );
+
+            double pricePerKilo = Double.parseDouble(priceText);
+
+            double amount = quantity * pricePerKilo;
+
+            total.setText("₱" + money.format(amount));
+
+            double received = Double.parseDouble(
+                    cash.getText().trim()
+            );
+
+            if (received >= amount) {
+
+                change.setText(
+                        "₱" + money.format(received - amount)
+                );
+
+            } else {
+
+                change.setText("Insufficient cash");
+            }
+
+        } catch (Exception e) {
+
+            total.setText("");
+
+            change.setText("");
         }
     }
-}
 
-// SALES RECORDS
+    // ADD FORM ROW
+    private void addRow(
+            JPanel panel,
+            GridBagConstraints g,
+            int row,
+            String label,
+            Component field) {
 
-private void showSales() {
+        g.gridy = row;
 
-    JPanel panel = page("Sales Records");
+        g.gridx = 0;
 
-    JTable table = makeTable(new String[]{
-        "Transaction ID", "Customer", "Date",
-        "Total", "Cash", "Change"
-    });
+        g.weightx = 0.35;
 
-    DefaultTableModel model =
-            (DefaultTableModel) table.getModel();
+        panel.add(new JLabel(label), g);
 
-    for (Sale s : manager.getSales()) {
+        g.gridx = 1;
 
-        model.addRow(new Object[]{
-            s.getTransactionId(),
-            s.getCustomerName(),
-            s.getDate(),
-            String.format("₱%.2f", s.getTotal()),
-            String.format("₱%.2f", s.getCashReceived()),
-            String.format("₱%.2f", s.getChange())
+        g.weightx = 0.65;
+
+        panel.add(field, g);
+    }
+
+    // PRODUCT MANAGEMENT
+    private void showProducts() {
+
+        JPanel page = new JPanel(new BorderLayout());
+
+        page.add(
+                title("PRODUCT MANAGEMENT"),
+                BorderLayout.NORTH
+        );
+
+        String[] columns = {
+            "Product ID",
+            "Category",
+            "Product Name",
+            "Price per kg",
+            "Stock (kg)"
+        };
+
+        DefaultTableModel model = new DefaultTableModel(columns, 0);
+
+        for (Product p : manager.getProducts()) {
+
+            model.addRow(new Object[]{
+                p.getProductId(),
+                p.getCategory(),
+                p.getProductName(),
+                "₱" + money.format(p.getPrice()),
+                money.format(p.getStock())
+            });
+        }
+
+        JTable table = new JTable(model);
+
+        page.add(new JScrollPane(table), BorderLayout.CENTER);
+
+        JButton add = new JButton("ADD PRODUCT");
+
+        add.addActionListener(e -> {
+
+            JTextField name = new JTextField();
+
+            JComboBox<String> category = new JComboBox<>(
+                    new String[]{"Meat", "Fish", "Seafood"}
+            );
+
+            JTextField price = new JTextField();
+
+            JTextField stock = new JTextField();
+
+            Object[] fields = {
+                "Product Name:",
+                name,
+                "Category:",
+                category,
+                "Price per kilo (₱):",
+                price,
+                "Initial stock (kg):",
+                stock
+            };
+
+            int result = JOptionPane.showConfirmDialog(
+                    this,
+                    fields,
+                    "Add Product",
+                    JOptionPane.OK_CANCEL_OPTION
+            );
+
+            if (result == JOptionPane.OK_OPTION) {
+
+                try {
+
+                    double productPrice = Double.parseDouble(
+                            price.getText().trim()
+                    );
+
+                    double productStock = Double.parseDouble(
+                            stock.getText().trim()
+                    );
+
+                    if (name.getText().trim().isEmpty()
+                            || productPrice <= 0
+                            || productStock < 0
+                            || Double.isInfinite(productPrice)
+                            || Double.isNaN(productPrice)
+                            || Double.isInfinite(productStock)
+                            || Double.isNaN(productStock)) {
+
+                        throw new IllegalArgumentException();
+                    }
+
+                    manager.addProduct(
+                    name.getText().trim(),
+                    (String) category.getSelectedItem(),
+                    productPrice,
+                    productStock
+                );
+
+                // Refresh the Product Management list
+                showProducts();
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Product successfully added!"
+                    );
+
+                    
+                    showProducts();
+
+                } catch (Exception ex) {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Enter a valid product name, price, and stock."
+                    );
+                }
+            }
+        });
+
+        page.add(add, BorderLayout.SOUTH);
+
+        content.add(page);
+    }
+
+    // CUSTOMER MANAGEMENT
+    private void showCustomers() {
+
+        JPanel page = new JPanel(new BorderLayout());
+
+        page.add(
+                title("REGULAR CUSTOMER MANAGEMENT"),
+                BorderLayout.NORTH
+        );
+
+        String[] columns = {
+            "Customer ID",
+            "Customer Name",
+            "Contact Number"
+        };
+
+        DefaultTableModel model = new DefaultTableModel(columns, 0);
+
+        for (Customer c : manager.getCustomers()) {
+
+            model.addRow(new Object[]{
+                c.getCustomerId(),
+                c.getName(),
+                c.getContactNumber()
+            });
+        }
+
+        JTable table = new JTable(model);
+
+        page.add(new JScrollPane(table), BorderLayout.CENTER);
+
+        JButton add = new JButton("ADD REGULAR CUSTOMER");
+
+        add.addActionListener(e -> {
+
+            JTextField name = new JTextField();
+
+            JTextField contact = new JTextField();
+
+            Object[] fields = {
+                "Customer Name:",
+                name,
+                "Contact Number:",
+                contact
+            };
+
+            int result = JOptionPane.showConfirmDialog(
+                    this,
+                    fields,
+                    "Add Regular Customer",
+                    JOptionPane.OK_CANCEL_OPTION
+            );
+
+            if (result == JOptionPane.OK_OPTION) {
+
+                if (name.getText().trim().isEmpty()) {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Customer name is required to register."
+                    );
+
+                    return;
+                }
+
+                manager.addCustomer(
+                        name.getText().trim(),
+                        contact.getText().trim()
+                );
+
+                showCustomers();
+            }
+        });
+
+        page.add(add, BorderLayout.SOUTH);
+
+        content.add(page);
+    }
+
+    // STOCK RECORDS
+    private void showStock() {
+
+        JPanel page = new JPanel(new BorderLayout());
+
+        page.add(
+                title("ORGANIZED STOCK RECORDS"),
+                BorderLayout.NORTH
+        );
+
+        String[] columns = {
+            "Date",
+            "Product ID",
+            "Product Name",
+            "Stock Activity",
+            "Quantity"
+        };
+
+        DefaultTableModel model = new DefaultTableModel(columns, 0);
+
+        for (String record : manager.getStockRecords()) {
+
+            String[] data = record.split("\\|", -1);
+
+            if (data.length >= 5) {
+
+                model.addRow(new Object[]{
+                    data[0].trim(),
+                    data[1].trim(),
+                    data[2].trim(),
+                    data[3].trim(),
+                    data[4].trim()
+                });
+            }
+        }
+
+        JTable table = new JTable(model);
+
+        page.add(new JScrollPane(table), BorderLayout.CENTER);
+
+        content.add(page);
+    }
+
+    // SALES RECORDS
+    private void showSales() {
+
+        JPanel page = new JPanel(new BorderLayout());
+
+        page.add(
+                title("SALES RECORDS"),
+                BorderLayout.NORTH
+        );
+
+        String[] columns = {
+            "Purchase ID",
+            "Date",
+            "Product",
+            "Quantity (kg)",
+            "Price/kg",
+            "Total Payment",
+            "Cash Received",
+            "Change",
+            "Customer"
+        };
+
+        DefaultTableModel model = new DefaultTableModel(columns, 0);
+
+        for (Sale s : manager.getSales()) {
+
+            model.addRow(new Object[]{
+                s.getPurchaseId(),
+                s.getDate(),
+                s.getProductName(),
+                money.format(s.getQuantity()),
+                money.format(s.getPricePerKilo()),
+                money.format(s.getTotal()),
+                money.format(s.getCashReceived()),
+                money.format(s.getChange()),
+                s.getCustomerName()
+            });
+        }
+
+        JTable table = new JTable(model);
+
+        page.add(new JScrollPane(table), BorderLayout.CENTER);
+
+        content.add(page);
+    }
+
+    // MAIN METHOD
+    public static void main(String[] args) {
+
+        SwingUtilities.invokeLater(() -> {
+
+            Main main = new Main();
+
+            main.setVisible(true);
         });
     }
-
-    panel.add(new JScrollPane(table), BorderLayout.CENTER);
-
-    setContent(panel);
-}
-
-// SALES REPORT
-
-private void showReport() {
-    showText("Sales Report", manager.getDailyReport());
-}
-
-// LOW STOCK ALERT
-
-private void showLowStock() {
-
-    StringBuilder text = new StringBuilder(
-            "LOW STOCK PRODUCTS (5 KG OR BELOW)\n\n");
-
-    boolean found = false;
-
-    for (Product p : manager.getProducts()) {
-
-        if (p.getStock() <= 5) {
-
-            text.append(p.getProductName())
-                    .append(" - ")
-                    .append(p.getStock())
-                    .append(" KG\n");
-
-            found = true;
-        }
-    }
-
-    if (!found) {
-        text.append("All products have sufficient stock.");
-    }
-
-    showText("Low Stock Alerts", text.toString());
-}
-
-// SEARCH PRODUCTS
-
-private void searchProducts() {
-
-    String id = JOptionPane.showInputDialog(
-            this, "Enter Product ID or product name:");
-
-    if (id == null || id.trim().isEmpty()) {
-        return;
-    }
-
-    StringBuilder result = new StringBuilder();
-
-    for (Product p : manager.getProducts()) {
-
-        if (p.getProductId().equalsIgnoreCase(id.trim())
-                || p.getProductName().toLowerCase()
-                .contains(id.trim().toLowerCase())) {
-
-            result.append("Product ID: ")
-                    .append(p.getProductId())
-                    .append("\nName: ")
-                    .append(p.getProductName())
-                    .append("\nCategory: ")
-                    .append(p.getCategory())
-                    .append(String.format(
-                            "\nPrice: ₱%.2f per KG\nStock: %.2f KG\n\n",
-                            p.getPrice(), p.getStock()));
-        }
-    }
-
-    if (result.length() == 0) {
-        result.append("No matching product found.");
-    }
-
-    showText("Search Results", result.toString());
-}
-
-// DISPLAY MESSAGES
-
-private void showText(String title, String text) {
-
-    JTextArea area = new JTextArea(text, 12, 35);
-
-    area.setFont(new Font("Monospaced", Font.PLAIN, 14));
-    area.setEditable(false);
-
-    JOptionPane.showMessageDialog(
-            this,
-            new JScrollPane(area),
-            title,
-            JOptionPane.INFORMATION_MESSAGE
-    );
-}
-
-private void message(String text) {
-    JOptionPane.showMessageDialog(this, text);
-}
-
-// EXIT
-
-private void exitProgram() {
-
-    if (JOptionPane.showConfirmDialog(
-            this, "Are you sure you want to exit?",
-            "Exit", JOptionPane.YES_NO_OPTION)
-            == JOptionPane.YES_OPTION) {
-
-        manager.saveAll();
-
-        dispose();
-
-        System.exit(0);
-    }
-}
-
-public static void main(String[] args) {
-
-    SwingUtilities.invokeLater(() ->
-            new Main().setVisible(true));
-}
 }
