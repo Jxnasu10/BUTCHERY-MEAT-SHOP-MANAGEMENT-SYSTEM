@@ -1,4 +1,3 @@
-
 public class Sale {
 
 private String transactionId;
@@ -7,7 +6,6 @@ private String customerName;
 private String date;
 private double total;
 private double cashReceived;
-private double change;
 
 public Sale(String transactionId, String customerId,
             String customerName, String date,
@@ -19,7 +17,6 @@ public Sale(String transactionId, String customerId,
     this.date = date;
     this.total = total;
     this.cashReceived = cashReceived;
-    this.change = cashReceived - total;
 }
 
 public String getTransactionId() {
@@ -47,14 +44,6 @@ public double getCashReceived() {
 }
 
 public double getChange() {
-    return change;
-}
-
-public void displaySale() {
-    System.out.printf("%-10s %-22s %-12s ₱%-12.2f%n",
-            transactionId,
-            customerName,
-            date,
-            total);
+    return cashReceived - total;
 }
 }
