@@ -1,463 +1,453 @@
 import java.io.*;
-import java.time.LocalDate;
 import java.util.ArrayList;
-
-
-
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class MeatShopManager {
 
-private ArrayList<Product> products = new ArrayList<>();
-private ArrayList<Customer> customers = new ArrayList<>();
-private ArrayList<Sale> sales = new ArrayList<>();
-private ArrayList<SaleItem> saleItems = new ArrayList<>();
-private ArrayList<String> stockHistory = new ArrayList<>();
+    private ArrayList<Product> products = new ArrayList<>();
+    private ArrayList<Customer> customers = new ArrayList<>();
+    private ArrayList<Sale> sales = new ArrayList<>();
+    private ArrayList<String> stockRecords = new ArrayList<>();
 
-private final String PRODUCT_FILE = "products.txt";
-private final String CUSTOMER_FILE = "customers.txt";
-private final String SALES_FILE = "sales.txt";
-private final String DETAILS_FILE = "sale_details.txt";
-private final String STOCK_FILE = "stock_history.txt";
+    private final String PRODUCT_FILE = "products.txt";
+    private final String CUSTOMER_FILE = "customers.txt";
+    private final String SALES_FILE = "sales.txt";
+    private final String STOCK_FILE = "stock_history.txt";
 
-public MeatShopManager() {
-    loadAll();
-}
-
-public ArrayList<Product> getProducts() {
-    return products;
-}
-
-public ArrayList<Customer> getCustomers() {
-    return customers;
-}
-
-public ArrayList<Sale> getSales() {
-    return sales;
-}
-
-public ArrayList<SaleItem> getSaleItems() {
-    return saleItems;
-}
-
-public ArrayList<String> getStockHistory() {
-    return stockHistory;
-}
-
-public Product findProduct(String id) {
-
-    for (Product p : products) {
-        if (p.getProductId().equalsIgnoreCase(id))
-            return p;
+    public MeatShopManager() {
+        loadProducts();
+        loadCustomers();
+        loadSales();
+        loadStockRecords();
     }
 
-    return null;
-}
-
-public Customer findCustomer(String id) {
-
-    for (Customer c : customers) {
-        if (c.getCustomerId().equalsIgnoreCase(id))
-            return c;
+    public ArrayList<Product> getProducts() {
+        return products;
     }
 
-    return null;
-}
-
-// ADD PRODUCT
-
-public boolean addProduct(String id, String name,
-        String category, double price, double stock) {
-
-    if (id.trim().isEmpty() || name.trim().isEmpty()
-            || findProduct(id) != null || price <= 0 || stock < 0)
-        return false;
-
-    Product p;
-
-    if (category.equals("Meat"))
-        p = new Meat(id, name, price, stock);
-
-    else if (category.equals("Fish"))
-        p = new Fish(id, name, price, stock);
-
-    else
-        p = new Seafood(id, name, price, stock);
-
-    products.add(p);
-
-    stockHistory.add(LocalDate.now() + " | " + id
-            + " | INITIAL STOCK | " + stock + " KG");
-
-    saveAll();
-
-    return true;
-}
-
-// UPDATE PRODUCT
-
-public boolean updateProduct(String id, String name, double price) {
-
-    Product p = findProduct(id);
-
-    if (p == null || name.trim().isEmpty() || price <= 0)
-        return false;
-
-    p.setProductName(name);
-    p.setPrice(price);
-
-    saveAll();
-
-    return true;
-}
-
-// DELETE PRODUCT
-
-public boolean deleteProduct(String id) {
-
-    Product p = findProduct(id);
-
-    if (p == null)
-        return false;
-
-    for (SaleItem item : saleItems) {
-        if (item.getProductId().equals(id))
-            return false;
+    public ArrayList<Customer> getCustomers() {
+        return customers;
     }
 
-    products.remove(p);
-
-    saveAll();
-
-    return true;
-}
-
-// RESTOCK
-
-public boolean restock(String id, double quantity) {
-
-    Product p = findProduct(id);
-
-    if (p == null || quantity <= 0)
-        return false;
-
-    p.setStock(p.getStock() + quantity);
-
-    stockHistory.add(LocalDate.now() + " | " + id
-            + " | RESTOCK | " + quantity + " KG");
-
-    saveAll();
-
-    return true;
-}
-
-// ADD CUSTOMER
-
-public boolean addCustomer(String id, String name, String contact) {
-
-    if (id.trim().isEmpty() || name.trim().isEmpty()
-            || contact.trim().isEmpty() || findCustomer(id) != null)
-        return false;
-
-    customers.add(new Customer(id, name, contact));
-
-    saveAll();
-
-    return true;
-}
-
-// UPDATE CUSTOMER
-
-public boolean updateCustomer(String id, String name, String contact) {
-
-    Customer c = findCustomer(id);
-
-    if (c == null || name.trim().isEmpty()
-            || contact.trim().isEmpty())
-        return false;
-
-    c.setName(name);
-    c.setContactNumber(contact);
-
-    saveAll();
-
-    return true;
-}
-
-// DELETE CUSTOMER
-
-public boolean deleteCustomer(String id) {
-
-    Customer c = findCustomer(id);
-
-    if (c == null)
-        return false;
-
-    for (Sale s : sales) {
-        if (s.getCustomerId().equals(id))
-            return false;
+    public ArrayList<Sale> getSales() {
+        return sales;
     }
 
-    customers.remove(c);
-
-    saveAll();
-
-    return true;
-}
-
-// NEW PURCHASE
-
-public String createPurchase(String customerId, String productId,
-        double quantity, double cash) {
-
-    Customer customer = findCustomer(customerId);
-    Product product = findProduct(productId);
-
-    if (customer == null || product == null
-            || quantity <= 0 || quantity > product.getStock()) {
-
-        return "Invalid customer, product, or quantity.";
+    public ArrayList<String> getStockRecords() {
+        return stockRecords;
     }
 
-    double total = product.getPrice() * quantity;
+    // AUTOMATIC PRODUCT ID
+    public String generateProductId() {
 
-    if (cash < total) {
-        return "Cash received is less than the total amount.";
+        int highest = 0;
+
+        for (Product p : products) {
+            try {
+                int number = Integer.parseInt(
+                        p.getProductId().replace("PR-", "")
+                );
+
+                if (number > highest) {
+                    highest = number;
+                }
+
+            } catch (NumberFormatException e) {
+                // Skip IDs that do not follow the expected format
+            }
+        }
+
+        return String.format("PR-%04d", highest + 1);
     }
 
-    String transactionId = "T"
-            + String.format("%03d", sales.size() + 1);
+    // AUTOMATIC PURCHASE ID
+    public String generatePurchaseId() {
 
-    Sale sale = new Sale(
-            transactionId,
-            customerId,
-            customer.getName(),
-            LocalDate.now().toString(),
-            total,
-            cash
-    );
+        int highest = 0;
 
-    SaleItem item = new SaleItem(
-            transactionId,
-            productId,
-            product.getProductName(),
-            quantity,
-            product.getPrice()
-    );
+        for (Sale s : sales) {
+            try {
+                int number = Integer.parseInt(
+                        s.getPurchaseId().replace("P-", "")
+                );
 
-    product.setStock(product.getStock() - quantity);
+                if (number > highest) {
+                    highest = number;
+                }
 
-    sales.add(sale);
-    saleItems.add(item);
+            } catch (NumberFormatException e) {
+                // Skip IDs that do not follow the expected format
+            }
+        }
 
-    stockHistory.add(LocalDate.now() + " | " + productId
-            + " | SALE | " + quantity + " KG");
+        return String.format("P-%04d", highest + 1);
+    }
 
-    saveAll();
+    // ADD PRODUCT
+    public void addProduct(String name, String category,
+                           double price, double stock) {
 
-    return "Purchase successful!\n\n"
-            + "Transaction: " + transactionId
-            + "\nCustomer: " + customer.getName()
-            + "\nProduct: " + product.getProductName()
-            + "\nQuantity: " + quantity + " KG"
-            + String.format(
-                    "\nTotal: ₱%.2f\nCash: ₱%.2f\nChange: ₱%.2f",
-                    total, cash, cash - total);
-}
+        String id = generateProductId();
 
-// DAILY SALES REPORT
+        Product product;
 
-public String getDailyReport() {
+        if (category.equals("Meat")) {
+            product = new Meat(id, name, price, stock);
+        } else if (category.equals("Fish")) {
+            product = new Fish(id, name, price, stock);
+        } else {
+            product = new Seafood(id, name, price, stock);
+        }
 
-    String today = LocalDate.now().toString();
+        products.add(product);
 
-    int count = 0;
-    double total = 0;
+        addStockRecord(id, name, "INITIAL STOCK", stock);
 
-    for (Sale s : sales) {
+        saveProducts();
+    }
 
-        if (s.getDate().equals(today)) {
+    // ADD REGULAR CUSTOMER
+    public void addCustomer(String name, String contact) {
 
-            count++;
-            total += s.getTotal();
+        int highest = 0;
+
+        for (Customer c : customers) {
+            try {
+                int number = Integer.parseInt(
+                        c.getCustomerId().replace("C-", "")
+                );
+
+                if (number > highest) {
+                    highest = number;
+                }
+
+            } catch (NumberFormatException e) {
+                // Skip invalid customer IDs
+            }
+        }
+
+        String id = String.format("C-%04d", highest + 1);
+
+        Customer customer = new Customer(id, name, contact);
+
+        customers.add(customer);
+
+        saveCustomers();
+    }
+
+    // COMPLETE PURCHASE
+    public Sale completePurchase(Product product, double kilos,
+                                 double cash, String customerName) {
+
+        if (product == null) {
+            throw new IllegalArgumentException("Please select a product.");
+        }
+
+        if (kilos <= 0 || Double.isNaN(kilos)
+                || Double.isInfinite(kilos)) {
+
+            throw new IllegalArgumentException(
+                    "Enter a valid quantity in kilograms."
+            );
+        }
+
+        if (kilos > product.getStock()) {
+            throw new IllegalArgumentException(
+                    "Not enough stock available."
+            );
+        }
+
+        double total = kilos * product.getPrice();
+
+        if (cash < total || Double.isNaN(cash)
+                || Double.isInfinite(cash)) {
+
+            throw new IllegalArgumentException(
+                    "Cash received is not enough."
+            );
+        }
+
+        String purchaseId = generatePurchaseId();
+
+        Sale sale = new Sale(
+                purchaseId,
+                product.getProductId(),
+                product.getProductName(),
+                kilos,
+                product.getPrice(),
+                cash,
+                customerName
+        );
+
+        sales.add(sale);
+
+        // Deduct sold quantity from inventory
+        product.setStock(product.getStock() - kilos);
+
+        // Record stock deduction
+        addStockRecord(
+                product.getProductId(),
+                product.getProductName(),
+                "SALE",
+                -kilos
+        );
+
+        // Automatically save transaction and updated inventory
+        saveProducts();
+        saveSales();
+        saveStockRecords();
+
+        return sale;
+    }
+
+    // ADD STOCK RECORD
+    private void addStockRecord(String id, String name,
+                                String type, double amount) {
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        String date = LocalDateTime.now().format(formatter);
+
+        String record = date + " | "
+                + id + " | "
+                + name + " | "
+                + type + " | "
+                + String.format("%.2f kg", amount);
+
+        stockRecords.add(record);
+
+        saveStockRecords();
+    }
+
+    // SAVE PRODUCTS
+    private void saveProducts() {
+
+        try (PrintWriter writer =
+                new PrintWriter(new FileWriter(PRODUCT_FILE))) {
+
+            for (Product p : products) {
+
+                writer.println(
+                        p.getProductId() + "|"
+                        + p.getCategory() + "|"
+                        + p.getProductName() + "|"
+                        + p.getPrice() + "|"
+                        + p.getStock()
+                );
+            }
+
+        } catch (IOException e) {
+            System.out.println("Error saving products: " + e.getMessage());
         }
     }
 
-    return "DAILY SALES REPORT\n"
-            + "Date: " + today
-            + "\nTransactions: " + count
-            + String.format("\nTotal Sales: ₱%.2f", total);
-}
+    // LOAD PRODUCTS
+    private void loadProducts() {
 
-// SAVE FILES
+        File file = new File(PRODUCT_FILE);
 
-public void saveAll() {
-
-    ArrayList<String> records = new ArrayList<>();
-
-    for (Product p : products) {
-
-        records.add(p.getProductId() + "|"
-                + p.getProductName() + "|"
-                + p.getCategory() + "|"
-                + p.getPrice() + "|"
-                + p.getStock());
-    }
-
-    saveFile(PRODUCT_FILE, records);
-
-    records.clear();
-
-    for (Customer c : customers) {
-
-        records.add(c.getCustomerId() + "|"
-                + c.getName() + "|"
-                + c.getContactNumber());
-    }
-
-    saveFile(CUSTOMER_FILE, records);
-
-    records.clear();
-
-    for (Sale s : sales) {
-
-        records.add(s.getTransactionId() + "|"
-                + s.getCustomerId() + "|"
-                + s.getCustomerName() + "|"
-                + s.getDate() + "|"
-                + s.getTotal() + "|"
-                + s.getCashReceived());
-    }
-
-    saveFile(SALES_FILE, records);
-
-    records.clear();
-
-    for (SaleItem i : saleItems) {
-
-        records.add(i.getTransactionId() + "|"
-                + i.getProductId() + "|"
-                + i.getProductName() + "|"
-                + i.getQuantity() + "|"
-                + i.getPrice());
-    }
-
-    saveFile(DETAILS_FILE, records);
-
-    saveFile(STOCK_FILE, stockHistory);
-}
-
-private void saveFile(String file, ArrayList<String> records) {
-
-    try (PrintWriter writer =
-            new PrintWriter(new FileWriter(file))) {
-
-        for (String record : records) {
-            writer.println(record);
+        if (!file.exists()) {
+            return;
         }
 
-    } catch (IOException e) {
-        System.out.println("Could not save " + file);
-    }
-}
+        try (BufferedReader reader =
+                new BufferedReader(new FileReader(file))) {
 
-private ArrayList<String> readFile(String file) {
+            String line;
 
-    ArrayList<String> records = new ArrayList<>();
+            while ((line = reader.readLine()) != null) {
 
-    try (BufferedReader reader =
-            new BufferedReader(new FileReader(file))) {
+                String[] data = line.split("\\|", -1);
 
-        String line;
+                if (data.length >= 5) {
 
-        while ((line = reader.readLine()) != null) {
-            records.add(line);
-        }
+                    String id = data[0];
+                    String category = data[1];
+                    String name = data[2];
 
-    } catch (IOException e) {
-        // File is created when data is first saved.
-    }
+                    double price = Double.parseDouble(data[3]);
+                    double stock = Double.parseDouble(data[4]);
 
-    return records;
-}
+                    Product product;
 
-// LOAD SAVED DATA
+                    if (category.equals("Meat")) {
+                        product = new Meat(id, name, price, stock);
+                    } else if (category.equals("Fish")) {
+                        product = new Fish(id, name, price, stock);
+                    } else {
+                        product = new Seafood(id, name, price, stock);
+                    }
 
-private void loadAll() {
-
-    for (String line : readFile(PRODUCT_FILE)) {
-
-        try {
-
-            String[] d = line.split("\\|", -1);
-
-            if (d.length != 5)
-                continue;
-
-            double price = Double.parseDouble(d[3]);
-            double stock = Double.parseDouble(d[4]);
-
-            Product p = d[2].equals("Meat")
-                    ? new Meat(d[0], d[1], price, stock)
-                    : d[2].equals("Fish")
-                    ? new Fish(d[0], d[1], price, stock)
-                    : new Seafood(d[0], d[1], price, stock);
-
-            products.add(p);
-
-        } catch (Exception e) {
-            System.out.println("Skipped invalid product record.");
-        }
-    }
-
-    for (String line : readFile(CUSTOMER_FILE)) {
-
-        String[] d = line.split("\\|", -1);
-
-        if (d.length == 3) {
-            customers.add(new Customer(d[0], d[1], d[2]));
-        }
-    }
-
-    for (String line : readFile(SALES_FILE)) {
-
-        try {
-
-            String[] d = line.split("\\|", -1);
-
-            if (d.length == 6) {
-
-                sales.add(new Sale(
-                        d[0], d[1], d[2], d[3],
-                        Double.parseDouble(d[4]),
-                        Double.parseDouble(d[5])
-                ));
+                    products.add(product);
+                }
             }
 
         } catch (Exception e) {
-            System.out.println("Skipped invalid sale record.");
+            System.out.println("Error loading products: " + e.getMessage());
         }
     }
 
-    for (String line : readFile(DETAILS_FILE)) {
+    // SAVE CUSTOMERS
+    private void saveCustomers() {
 
-        try {
+        try (PrintWriter writer =
+                new PrintWriter(new FileWriter(CUSTOMER_FILE))) {
 
-            String[] d = line.split("\\|", -1);
+            for (Customer c : customers) {
 
-            if (d.length == 5) {
+                writer.println(
+                        c.getCustomerId() + "|"
+                        + c.getName() + "|"
+                        + c.getContactNumber()
+                );
+            }
 
-                saleItems.add(new SaleItem(
-                        d[0], d[1], d[2],
-                        Double.parseDouble(d[3]),
-                        Double.parseDouble(d[4])
-                ));
+        } catch (IOException e) {
+            System.out.println("Error saving customers: " + e.getMessage());
+        }
+    }
+
+    // LOAD CUSTOMERS
+    private void loadCustomers() {
+
+        File file = new File(CUSTOMER_FILE);
+
+        if (!file.exists()) {
+            return;
+        }
+
+        try (BufferedReader reader =
+                new BufferedReader(new FileReader(file))) {
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+
+                String[] data = line.split("\\|", -1);
+
+                if (data.length >= 3) {
+
+                    Customer customer = new Customer(
+                            data[0],
+                            data[1],
+                            data[2]
+                    );
+
+                    customers.add(customer);
+                }
             }
 
         } catch (Exception e) {
-            System.out.println("Skipped invalid sale item.");
+            System.out.println("Error loading customers: " + e.getMessage());
         }
     }
 
-    stockHistory.addAll(readFile(STOCK_FILE));
-}
+    // SAVE SALES
+    private void saveSales() {
+
+        try (PrintWriter writer =
+                new PrintWriter(new FileWriter(SALES_FILE))) {
+
+            for (Sale s : sales) {
+
+                writer.println(
+                        s.getPurchaseId() + "|"
+                        + s.getProductId() + "|"
+                        + s.getProductName() + "|"
+                        + s.getQuantity() + "|"
+                        + s.getPricePerKilo() + "|"
+                        + s.getTotal() + "|"
+                        + s.getCashReceived() + "|"
+                        + s.getChange() + "|"
+                        + s.getCustomerName() + "|"
+                        + s.getDate()
+                );
+            }
+
+        } catch (IOException e) {
+            System.out.println("Error saving sales: " + e.getMessage());
+        }
+    }
+
+    // LOAD SALES
+    private void loadSales() {
+
+        File file = new File(SALES_FILE);
+
+        if (!file.exists()) {
+            return;
+        }
+
+        try (BufferedReader reader =
+                new BufferedReader(new FileReader(file))) {
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+
+                String[] data = line.split("\\|", -1);
+
+                if (data.length >= 10) {
+
+                    Sale sale = new Sale(
+                            data[0],
+                            data[1],
+                            data[2],
+                            Double.parseDouble(data[3]),
+                            Double.parseDouble(data[4]),
+                            Double.parseDouble(data[5]),
+                            Double.parseDouble(data[6]),
+                            Double.parseDouble(data[7]),
+                            data[8],
+                            data[9]
+                    );
+
+                    sales.add(sale);
+                }
+            }
+
+        } catch (Exception e) {
+            System.out.println("Error loading sales: " + e.getMessage());
+        }
+    }
+
+    // SAVE STOCK RECORDS
+    private void saveStockRecords() {
+
+        try (PrintWriter writer =
+                new PrintWriter(new FileWriter(STOCK_FILE))) {
+
+            for (String record : stockRecords) {
+                writer.println(record);
+            }
+
+        } catch (IOException e) {
+            System.out.println("Error saving stock records: " + e.getMessage());
+        }
+    }
+
+    // LOAD STOCK RECORDS
+    private void loadStockRecords() {
+
+        File file = new File(STOCK_FILE);
+
+        if (!file.exists()) {
+            return;
+        }
+
+        try (BufferedReader reader =
+                new BufferedReader(new FileReader(file))) {
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                stockRecords.add(line);
+            }
+
+        } catch (IOException e) {
+            System.out.println("Error loading stock records: " + e.getMessage());
+        }
+    }
 }
