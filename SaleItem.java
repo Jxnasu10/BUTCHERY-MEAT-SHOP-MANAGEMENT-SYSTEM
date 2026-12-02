@@ -1,43 +1,45 @@
 public class SaleItem {
 
-private String transactionId;
-private String productId;
-private String productName;
-private double quantity;
-private double price;
+    private String purchaseId;
+    private String productId;
+    private String productName;
+    private double quantity;
+    private double pricePerKilo;
+    private double subtotal;
 
-public SaleItem(String transactionId, String productId,
-                String productName, double quantity,
-                double price) {
+    public SaleItem(String purchaseId, String productId,
+                    String productName, double quantity,
+                    double pricePerKilo) {
 
-    this.transactionId = transactionId;
-    this.productId = productId;
-    this.productName = productName;
-    this.quantity = quantity;
-    this.price = price;
-}
+        this.purchaseId = purchaseId;
+        this.productId = productId;
+        this.productName = productName;
+        this.quantity = quantity;
+        this.pricePerKilo = pricePerKilo;
+        this.subtotal = quantity * pricePerKilo;
+    }
 
-public String getTransactionId() {
-    return transactionId;
-}
+    public String getPurchaseId() {
+        return purchaseId;
+    }
 
-public String getProductId() {
-    return productId;
-}
+    public String getProductId() {
+        return productId;
+    }
 
-public String getProductName() {
-    return productName;
-}
+    public String getProductName() {
+        return productName;
+    }
 
-public double getQuantity() {
-    return quantity;
-}
+    public double getQuantity() {
+        return quantity;
+    }
 
-public double getPrice() {
-    return price;
-}
+    public double getPricePerKilo() {
+        return pricePerKilo;
+    }
 
-public double getSubtotal() {
-    return quantity * price;
-}
+    public double getSubtotal() {
+        return subtotal;
+    }
 }
