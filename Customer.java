@@ -31,9 +31,4 @@ public void setName(String name) {
 public void setContactNumber(String contactNumber) {
     this.contactNumber = contactNumber;
 }
-
-public void displayCustomer() {
-    System.out.printf("%-10s %-25s %-15s%n",
-            customerId, name, contactNumber);
-}
 }
