@@ -1,4 +1,3 @@
-
 public class Fish extends Product {
 
 public Fish(String productId, String productName,
