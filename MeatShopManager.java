@@ -77,7 +77,7 @@ public class MeatShopManager {
                 }
 
             } catch (NumberFormatException e) {
-                // Skip IDs that do not follow the expected format
+                // Skip invalid IDs
             }
         }
 
@@ -107,6 +107,45 @@ public class MeatShopManager {
         saveProducts();
     }
 
+    // DELETE PRODUCT
+    public void deleteProduct(String productId) {
+
+        Product selectedProduct = null;
+
+        // Find the product
+        for (Product p : products) {
+
+            if (p.getProductId().equals(productId)) {
+                selectedProduct = p;
+                break;
+            }
+        }
+
+        if (selectedProduct == null) {
+            throw new IllegalArgumentException(
+                    "Product not found."
+            );
+        }
+
+        // Check if the product has sales history
+        for (Sale s : sales) {
+
+            if (s.getProductId().equals(productId)) {
+
+                throw new IllegalArgumentException(
+                        "This product cannot be deleted because it "
+                        + "already has sales history."
+                );
+            }
+        }
+
+        // Delete product
+        products.remove(selectedProduct);
+
+        // Save updated product list
+        saveProducts();
+    }
+
     // ADD REGULAR CUSTOMER
     public void addCustomer(String name, String contact) {
 
@@ -133,6 +172,46 @@ public class MeatShopManager {
 
         customers.add(customer);
 
+        saveCustomers();
+    }
+
+    // DELETE CUSTOMER
+    public void deleteCustomer(String customerId) {
+
+        Customer selectedCustomer = null;
+
+        // Find the customer
+        for (Customer c : customers) {
+
+            if (c.getCustomerId().equals(customerId)) {
+                selectedCustomer = c;
+                break;
+            }
+        }
+
+        if (selectedCustomer == null) {
+            throw new IllegalArgumentException(
+                    "Customer not found."
+            );
+        }
+
+        // Check if the customer has sales history
+        for (Sale s : sales) {
+
+            if (s.getCustomerName().equalsIgnoreCase(
+                    selectedCustomer.getName())) {
+
+                throw new IllegalArgumentException(
+                        "This customer cannot be deleted because "
+                        + "they already have sales history."
+                );
+            }
+        }
+
+        // Delete customer
+        customers.remove(selectedCustomer);
+
+        // Save updated customer list
         saveCustomers();
     }
 
@@ -182,10 +261,8 @@ public class MeatShopManager {
 
         sales.add(sale);
 
-        // Deduct sold quantity from inventory
         product.setStock(product.getStock() - kilos);
 
-        // Record stock deduction
         addStockRecord(
                 product.getProductId(),
                 product.getProductName(),
@@ -193,7 +270,6 @@ public class MeatShopManager {
                 -kilos
         );
 
-        // Automatically save transaction and updated inventory
         saveProducts();
         saveSales();
         saveStockRecords();
