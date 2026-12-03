@@ -25,7 +25,7 @@ public class Main extends JFrame {
 
         setLayout(new BorderLayout());
 
-        // HEADER
+        // Ang Header 
         JLabel header = new JLabel(
                 "  FRESH CUT MEAT SHOP MANAGEMENT SYSTEM"
         );
@@ -39,7 +39,7 @@ public class Main extends JFrame {
 
         add(header, BorderLayout.NORTH);
 
-        // SIDEBAR
+        // Ang Sidebar
         JPanel sidebar = new JPanel(new GridLayout(6, 1, 5, 8));
 
         sidebar.setBackground(new Color(245, 240, 240));
@@ -70,7 +70,7 @@ public class Main extends JFrame {
 
         add(sidebar, BorderLayout.WEST);
 
-        // MAIN CONTENT
+        // MAIN NA CONTENT
         content = new JPanel(new BorderLayout());
 
         content.setBackground(Color.WHITE);
@@ -108,7 +108,7 @@ public class Main extends JFrame {
         content.repaint();
     }
 
-    // PAGE TITLE
+    // ANG PAGE TITLE
     private JLabel title(String text) {
 
         JLabel label = new JLabel(text, SwingConstants.CENTER);
@@ -122,7 +122,7 @@ public class Main extends JFrame {
         return label;
     }
 
-    // DASHBOARD
+    // THE DASHBOARD
     private void showDashboard() {
 
         JPanel panel = new JPanel(new GridBagLayout());
@@ -756,7 +756,7 @@ public class Main extends JFrame {
         content.add(page);
     }
 
-    // MAIN METHOD
+    // ANG MAIN METHOD
     public static void main(String[] args) {
 
         SwingUtilities.invokeLater(() -> {
