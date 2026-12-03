@@ -16,16 +16,11 @@ public class Main extends JFrame {
     public Main() {
 
         setTitle("Fresh Cut Meat Shop Management System");
-
         setSize(1050, 680);
-
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
         setLocationRelativeTo(null);
-
         setLayout(new BorderLayout());
 
-        // Ang Header 
         JLabel header = new JLabel(
                 "  FRESH CUT MEAT SHOP MANAGEMENT SYSTEM"
         );
@@ -34,16 +29,12 @@ public class Main extends JFrame {
         header.setBackground(maroon);
         header.setForeground(Color.WHITE);
         header.setFont(new Font("Arial", Font.BOLD, 21));
-
         header.setPreferredSize(new Dimension(1000, 65));
 
         add(header, BorderLayout.NORTH);
 
-        // Ang Sidebar
         JPanel sidebar = new JPanel(new GridLayout(6, 1, 5, 8));
-
         sidebar.setBackground(new Color(245, 240, 240));
-
         sidebar.setPreferredSize(new Dimension(205, 0));
 
         String[] buttons = {
@@ -58,11 +49,8 @@ public class Main extends JFrame {
         for (String name : buttons) {
 
             JButton button = new JButton(name);
-
             button.setFocusPainted(false);
-
             button.setFont(new Font("Arial", Font.BOLD, 14));
-
             button.addActionListener(e -> showPage(name));
 
             sidebar.add(button);
@@ -70,9 +58,7 @@ public class Main extends JFrame {
 
         add(sidebar, BorderLayout.WEST);
 
-        // MAIN NA CONTENT
         content = new JPanel(new BorderLayout());
-
         content.setBackground(Color.WHITE);
 
         add(content, BorderLayout.CENTER);
@@ -80,7 +66,6 @@ public class Main extends JFrame {
         showPage("Dashboard");
     }
 
-    // CHANGE PAGE
     private void showPage(String page) {
 
         content.removeAll();
@@ -108,7 +93,6 @@ public class Main extends JFrame {
         content.repaint();
     }
 
-    // ANG PAGE TITLE
     private JLabel title(String text) {
 
         JLabel label = new JLabel(text, SwingConstants.CENTER);
@@ -122,11 +106,9 @@ public class Main extends JFrame {
         return label;
     }
 
-    // THE DASHBOARD
     private void showDashboard() {
 
         JPanel panel = new JPanel(new GridBagLayout());
-
         panel.setBackground(Color.WHITE);
 
         JLabel welcome = new JLabel(
@@ -147,18 +129,14 @@ public class Main extends JFrame {
     private void showPurchase() {
 
         JPanel form = new JPanel(new GridBagLayout());
-
         form.setBackground(Color.WHITE);
 
         GridBagConstraints g = new GridBagConstraints();
 
         g.insets = new Insets(8, 10, 8, 10);
-
         g.fill = GridBagConstraints.HORIZONTAL;
-
         g.weightx = 1;
 
-        // PRODUCT COMBO BOX
         JComboBox<Product> productBox = new JComboBox<>();
 
         for (Product p : manager.getProducts()) {
@@ -166,17 +144,11 @@ public class Main extends JFrame {
         }
 
         JTextField nameField = new JTextField(18);
-
         JTextField stockField = new JTextField(18);
-
         JTextField priceField = new JTextField(18);
-
         JTextField kilosField = new JTextField(18);
-
         JTextField totalField = new JTextField(18);
-
         JTextField cashField = new JTextField(18);
-
         JTextField changeField = new JTextField(18);
 
         nameField.setEditable(false);
@@ -185,7 +157,6 @@ public class Main extends JFrame {
         totalField.setEditable(false);
         changeField.setEditable(false);
 
-        // OPTIONAL REGULAR CUSTOMER
         JCheckBox regularBox = new JCheckBox(
                 "Regular customer (optional)"
         );
@@ -204,7 +175,6 @@ public class Main extends JFrame {
             customerBox.setEnabled(regularBox.isSelected());
         });
 
-        // UPDATE PRODUCT DETAILS
         Runnable updateProduct = () -> {
 
             Product p = (Product) productBox.getSelectedItem();
@@ -239,7 +209,6 @@ public class Main extends JFrame {
 
         productBox.addActionListener(e -> updateProduct.run());
 
-        // UPDATE TOTAL WHEN QUANTITY CHANGES
         kilosField.addKeyListener(new java.awt.event.KeyAdapter() {
 
             @Override
@@ -255,7 +224,6 @@ public class Main extends JFrame {
             }
         });
 
-        // UPDATE CHANGE WHEN CASH CHANGES
         cashField.addKeyListener(new java.awt.event.KeyAdapter() {
 
             @Override
@@ -271,13 +239,10 @@ public class Main extends JFrame {
             }
         });
 
-        // COMPLETE PURCHASE BUTTON
         JButton complete = new JButton("COMPLETE PURCHASE");
 
         complete.setBackground(maroon);
-
         complete.setForeground(Color.WHITE);
-
         complete.setFont(new Font("Arial", Font.BOLD, 14));
 
         complete.addActionListener(e -> {
@@ -358,27 +323,17 @@ public class Main extends JFrame {
             }
         });
 
-        // FORM FIELDS
         int row = 0;
 
         addRow(form, g, row++, "Product ID:", productBox);
-
         addRow(form, g, row++, "Product Name:", nameField);
-
         addRow(form, g, row++, "Available Stock:", stockField);
-
         addRow(form, g, row++, "Quantity (kg):", kilosField);
-
         addRow(form, g, row++, "Price per Kilo:", priceField);
-
         addRow(form, g, row++, "Total Payment:", totalField);
-
         addRow(form, g, row++, "Cash Received (₱):", cashField);
-
         addRow(form, g, row++, "Change:", changeField);
-
         addRow(form, g, row++, "", regularBox);
-
         addRow(form, g, row++, "Regular Customer:", customerBox);
 
         g.gridx = 1;
@@ -387,7 +342,6 @@ public class Main extends JFrame {
         form.add(complete, g);
 
         content.add(title("NEW PURCHASE"), BorderLayout.NORTH);
-
         content.add(form, BorderLayout.CENTER);
 
         updateProduct.run();
@@ -437,7 +391,6 @@ public class Main extends JFrame {
         } catch (Exception e) {
 
             total.setText("");
-
             change.setText("");
         }
     }
@@ -451,15 +404,12 @@ public class Main extends JFrame {
             Component field) {
 
         g.gridy = row;
-
         g.gridx = 0;
-
         g.weightx = 0.35;
 
         panel.add(new JLabel(label), g);
 
         g.gridx = 1;
-
         g.weightx = 0.65;
 
         panel.add(field, g);
@@ -470,10 +420,7 @@ public class Main extends JFrame {
 
         JPanel page = new JPanel(new BorderLayout());
 
-        page.add(
-                title("PRODUCT MANAGEMENT"),
-                BorderLayout.NORTH
-        );
+        page.add(title("PRODUCT MANAGEMENT"), BorderLayout.NORTH);
 
         String[] columns = {
             "Product ID",
@@ -500,7 +447,11 @@ public class Main extends JFrame {
 
         page.add(new JScrollPane(table), BorderLayout.CENTER);
 
+        // BUTTON PANEL
+        JPanel buttonPanel = new JPanel();
+
         JButton add = new JButton("ADD PRODUCT");
+        JButton delete = new JButton("DELETE PRODUCT");
 
         add.addActionListener(e -> {
 
@@ -511,7 +462,6 @@ public class Main extends JFrame {
             );
 
             JTextField price = new JTextField();
-
             JTextField stock = new JTextField();
 
             Object[] fields = {
@@ -556,21 +506,17 @@ public class Main extends JFrame {
                     }
 
                     manager.addProduct(
-                    name.getText().trim(),
-                    (String) category.getSelectedItem(),
-                    productPrice,
-                    productStock
-                );
-
-                // Refresh the Product Management list
-                showProducts();
-
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Product successfully added!"
+                            name.getText().trim(),
+                            (String) category.getSelectedItem(),
+                            productPrice,
+                            productStock
                     );
 
-                    
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Product successfully added!"
+                    );
+
                     showProducts();
 
                 } catch (Exception ex) {
@@ -583,7 +529,64 @@ public class Main extends JFrame {
             }
         });
 
-        page.add(add, BorderLayout.SOUTH);
+        // DELETE PRODUCT BUTTON
+        delete.addActionListener(e -> {
+
+            int selectedRow = table.getSelectedRow();
+
+            if (selectedRow == -1) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Please select a product to delete."
+                );
+
+                return;
+            }
+
+            String productId = model.getValueAt(
+                    selectedRow, 0
+            ).toString();
+
+            String productName = model.getValueAt(
+                    selectedRow, 2
+            ).toString();
+
+            int confirm = JOptionPane.showConfirmDialog(
+                    this,
+                    "Are you sure you want to delete "
+                    + productName + " (" + productId + ")?",
+                    "Confirm Delete",
+                    JOptionPane.YES_NO_OPTION
+            );
+
+            if (confirm == JOptionPane.YES_OPTION) {
+
+                try {
+
+                    manager.deleteProduct(productId);
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Product successfully deleted!"
+                    );
+
+                    showProducts();
+
+                } catch (IllegalArgumentException ex) {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            ex.getMessage()
+                    );
+                }
+            }
+        });
+
+        buttonPanel.add(add);
+        buttonPanel.add(delete);
+
+        page.add(buttonPanel, BorderLayout.SOUTH);
 
         content.add(page);
     }
@@ -619,12 +622,15 @@ public class Main extends JFrame {
 
         page.add(new JScrollPane(table), BorderLayout.CENTER);
 
+        // BUTTON PANEL
+        JPanel buttonPanel = new JPanel();
+
         JButton add = new JButton("ADD REGULAR CUSTOMER");
+        JButton delete = new JButton("DELETE CUSTOMER");
 
         add.addActionListener(e -> {
 
             JTextField name = new JTextField();
-
             JTextField contact = new JTextField();
 
             Object[] fields = {
@@ -658,11 +664,73 @@ public class Main extends JFrame {
                         contact.getText().trim()
                 );
 
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Customer successfully added!"
+                );
+
                 showCustomers();
             }
         });
 
-        page.add(add, BorderLayout.SOUTH);
+        // DELETE CUSTOMER BUTTON
+        delete.addActionListener(e -> {
+
+            int selectedRow = table.getSelectedRow();
+
+            if (selectedRow == -1) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Please select a customer to delete."
+                );
+
+                return;
+            }
+
+            String customerId = model.getValueAt(
+                    selectedRow, 0
+            ).toString();
+
+            String customerName = model.getValueAt(
+                    selectedRow, 1
+            ).toString();
+
+            int confirm = JOptionPane.showConfirmDialog(
+                    this,
+                    "Are you sure you want to delete "
+                    + customerName + " (" + customerId + ")?",
+                    "Confirm Delete",
+                    JOptionPane.YES_NO_OPTION
+            );
+
+            if (confirm == JOptionPane.YES_OPTION) {
+
+                try {
+
+                    manager.deleteCustomer(customerId);
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Customer successfully deleted!"
+                    );
+
+                    showCustomers();
+
+                } catch (IllegalArgumentException ex) {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            ex.getMessage()
+                    );
+                }
+            }
+        });
+
+        buttonPanel.add(add);
+        buttonPanel.add(delete);
+
+        page.add(buttonPanel, BorderLayout.SOUTH);
 
         content.add(page);
     }
@@ -673,7 +741,7 @@ public class Main extends JFrame {
         JPanel page = new JPanel(new BorderLayout());
 
         page.add(
-                title("ORGANIZED STOCK RECORDS"),
+                title("STOCK RECORDS"),
                 BorderLayout.NORTH
         );
 
@@ -756,7 +824,6 @@ public class Main extends JFrame {
         content.add(page);
     }
 
-    // ANG MAIN METHOD
     public static void main(String[] args) {
 
         SwingUtilities.invokeLater(() -> {
